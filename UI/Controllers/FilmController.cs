@@ -27,63 +27,90 @@ namespace UI.Controllers
         [HttpGet("all")]
         public async Task<ActionResult<List<FilmResponce>>> GetAllFilmsAsync()
         {
-            var allFilms = await _filmService.GetAllAsync();
+            var allFilmsResult = await _filmService.GetAllAsync();
 
-            if (allFilms.Count == 0)
+            if (!allFilmsResult.Succeed)
             {
-                return NotFound();
+                return NotFound(allFilmsResult.Errors);
             }
 
-            return Ok(_mapper.Map<List<FilmResponce>>(allFilms));
+            return Ok(_mapper.Map<List<FilmResponce>>(allFilmsResult.Data));
         }
 
         [HttpGet("{id:int}")]
         public async Task<ActionResult<FilmResponce>> GetFilmByIdAsync([FromRoute] int id)
         {
-            var film = await _filmService.GetByIdAsync(id);
+            var filmResult = await _filmService.GetByIdAsync(id);
 
-            if (film == null)
+            if (!filmResult.Succeed)
             {
-                return NotFound();
+                return NotFound(filmResult.Errors);
             }
 
-            return Ok(_mapper.Map<FilmResponce>(film));
+            return Ok(_mapper.Map<FilmResponce>(filmResult.Data));
         }
 
         [HttpPost("search")]
         public async Task<ActionResult<List<FilmResponce>>> SearchFilmsByFilters([FromBody] SetFiltersRequest filters)
         {
-            return _mapper.Map<List<FilmResponce>>(await _filmService.SearchFilmByFiltersAsync(_mapper.Map<SearchFiltersDTO>(filters)));
+            var searchResult = await _filmService.SearchFilmByFiltersAsync(_mapper.Map<SearchFiltersDTO>(filters));
+
+            if (!searchResult.Succeed)
+            {
+                return NotFound(searchResult.Errors);
+            }
+
+            return Ok(_mapper.Map<List<FilmResponce>>(searchResult.Data));
         }
 
         [HttpPost("add")]
         public async Task<IActionResult> AddFilmAsync([FromBody] FilmCreateRequest film)
         {
-            if (!_createValidator.Validate(film).IsValid)
+            var createValidationResult = await _createValidator.ValidateAsync(film);
+            if (!createValidationResult.IsValid)
             {
-                return BadRequest(_createValidator.Validate(film).Errors);
+                return BadRequest(createValidationResult.Errors.Select(e => e.ErrorMessage));
             }
 
-            await _filmService.AddAsync(_mapper.Map<FilmDTO>(film));
+            var createResult = await _filmService.AddAsync(_mapper.Map<FilmDTO>(film));
+
+            if (!createResult.Succeed)
+            {
+                return BadRequest(createResult.Errors);
+            }
+
             return Created();
         }
 
         [HttpPut("edit/{id:int}")]
         public async Task<IActionResult> EditFilmAsync([FromRoute] int id, [FromBody] FilmUpdateRequest film)
         {
-            if (!_updateValidator.Validate(film).IsValid)
+            var updateValidationResult = await _updateValidator.ValidateAsync(film);
+            if (!updateValidationResult.IsValid)
             {
-                return BadRequest(_updateValidator.Validate(film).Errors);
+                return BadRequest(updateValidationResult.Errors.Select(e => e.ErrorMessage));
             }
 
-            await _filmService.EditAsync(id, _mapper.Map<FilmDTO>(film));
+            var editingResult = await _filmService.EditAsync(id, _mapper.Map<FilmDTO>(film));
+
+            if (!editingResult.Succeed)
+            {
+                return BadRequest(editingResult.Errors);
+            }
+
             return NoContent();
         }
 
         [HttpDelete("remove/{id:int}")]
-        public IActionResult RemoveFilm([FromRoute] int id)
+        public async Task<IActionResult> RemoveFilm([FromRoute] int id)
         {
-            _filmService.Remove(id);
+            var removingResult = await _filmService.RemoveAsync(id);
+
+            if (!removingResult.Succeed)
+            {
+                return BadRequest(removingResult.Errors);
+            }
+
             return NoContent();
         }
     }
