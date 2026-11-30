@@ -14,16 +14,21 @@ public class FilmRepository : IFilmRepository
         _appContext = context;
     }
 
-    public async Task AddAsync(Film film)
+    public async Task<bool> AddAsync(Film film)
     {
         if (_appContext.Films.FirstOrDefault(f => f.Title == film.Title) == null)
         {
             await _appContext.Films.AddAsync(film);
             await SaveChangesAsync();
+            return true;
+        }
+        else
+        {
+            return false;
         }
     }
 
-    public async Task EditAsync(int id, Film film)
+    public async Task<bool> EditAsync(int id, Film film)
     {
         var filmToEdit = _appContext.Films.FirstOrDefault(f => f.Id == id);
         if (filmToEdit != null)
@@ -37,16 +42,26 @@ public class FilmRepository : IFilmRepository
             filmToEdit.ReleaseYear = film.ReleaseYear;
             filmToEdit.LengthInMinutes = film.LengthInMinutes;
             await SaveChangesAsync();
+            return true;
+        }
+        else
+        {
+            return false;
         }
     }
 
-    public async void Remove(int id)
+    public async Task<bool> RemoveAsync(int id)
     {
         var filmToDelete = _appContext.Films.Include(f => f.FilmSessions).FirstOrDefault(f => f.Id == id);
-        if (filmToDelete != null && filmToDelete.FilmSessions == null)
+        if (filmToDelete != null && !filmToDelete.FilmSessions.Any())
         {
             _appContext.Films.Remove(filmToDelete);
             await SaveChangesAsync();
+            return true;
+        }
+        else
+        {
+            return false;
         }
     }
 
