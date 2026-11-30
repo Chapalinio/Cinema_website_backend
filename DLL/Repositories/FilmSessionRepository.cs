@@ -14,22 +14,25 @@ public class FilmSessionRepository : IFilmSessionRepository
         _dbContext = context;
     }
 
-    public async Task AddAsync(FilmSession data)
+    public async Task<bool> AddAsync(FilmSession data)
     {
         if (await FilmExistAsync(data.FilmId))
         {
             await _dbContext.FilmSessions.AddAsync(data);
-
             await SaveChangesAsync();
+            return true;
+        }
+        else
+        {
+            return false;
         }
     }
 
-    public async Task EditAsync(int id, FilmSession data)
+    public async Task<bool> EditAsync(int id, FilmSession data)
     {
-        if (await FilmExistAsync(data.FilmId) && await FilmExistAsync(id))
+        var filmToEdit = await _dbContext.FilmSessions.FirstOrDefaultAsync(fs => fs.Id == id);
+        if (await FilmExistAsync(data.FilmId) && filmToEdit != null)
         {
-            var filmToEdit = _dbContext.FilmSessions.FirstOrDefault(fs => fs.Id == id);
-
             filmToEdit.HallName = data.HallName;
             filmToEdit.Price = data.Price;
             filmToEdit.AvailableSeats = data.AvailableSeats;
@@ -37,12 +40,18 @@ public class FilmSessionRepository : IFilmSessionRepository
             filmToEdit.FilmId = data.FilmId;
 
             await SaveChangesAsync();
+
+            return true;
+        }
+        else
+        {
+            return false;
         }
     }
 
     public async Task<bool> FilmExistAsync(int filmId)
     {
-        var film = _dbContext.Films.FirstOrDefault(f => f.Id == filmId);
+        var film = await _dbContext.Films.FirstOrDefaultAsync(f => f.Id == filmId);
 
         if (film == null)
         {
@@ -61,18 +70,22 @@ public class FilmSessionRepository : IFilmSessionRepository
 
     public async Task<FilmSession?> GetByIdAsync(int id)
     {
-        return _dbContext.FilmSessions.Include(fs => fs.Film).FirstOrDefault(fs => fs.Id == id);
+        return await _dbContext.FilmSessions.Include(fs => fs.Film).FirstOrDefaultAsync(fs => fs.Id == id);
     }
 
-    public void Remove(int id)
+    public async Task<bool> RemoveAsync(int id)
     {
-        var filmToRemove = _dbContext.FilmSessions.FirstOrDefault(fs => fs.Id == id);
+        var filmToRemove = await _dbContext.FilmSessions.FirstOrDefaultAsync(fs => fs.Id == id);
 
         if (filmToRemove != null)
         {
             _dbContext.FilmSessions.Remove(filmToRemove);
-
-            _dbContext.SaveChanges();
+            await SaveChangesAsync();
+            return true;
+        }
+        else
+        {
+            return false;
         }
     }
 
