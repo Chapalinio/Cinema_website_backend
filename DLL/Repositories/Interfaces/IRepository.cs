@@ -2,9 +2,9 @@
 
 public interface IRepository<T>
 {
-    Task AddAsync(T data);
-    Task EditAsync(int id, T data);
-    void Remove(int id);
+    Task<bool> AddAsync(T data);
+    Task<bool> EditAsync(int id, T data);
+    Task<bool> RemoveAsync(int id);
     Task<IEnumerable<T>?> GetAllAsync();
     Task<T?> GetByIdAsync(int id);
     Task SaveChangesAsync();
