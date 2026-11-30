@@ -55,7 +55,7 @@ public class AuthService
         if (userToLogin == null)
         {
             responce.Succeed = false;
-            responce.Errors.Add("No user with such login.");
+            responce.Errors.Add("Invalid login or password.");
         }
         else
         {
@@ -69,7 +69,7 @@ public class AuthService
             else
             {
                 responce.Succeed = false;
-                responce.Errors.Add("Invalid password.");
+                responce.Errors.Add("Invalid login or password.");
             }
         }
 
