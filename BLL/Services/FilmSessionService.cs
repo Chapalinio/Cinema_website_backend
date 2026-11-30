@@ -17,49 +17,72 @@ public class FilmSessionService
         _mapper = mapper;
     }
 
-    public async Task<Result<string>> AddSessionAsync(FilmSessionDTO filmSession)
+    public async Task<Result> AddSessionAsync(FilmSessionDTO filmSession)
     {
-        var result = new Result<string>();
+        var responce = new Result();
 
-        if (filmSession.StartsAt < DateTime.Now)
+        if (filmSession.StartsAt < DateTime.UtcNow)
         {
-            result.Succeed = false;
-            result.Data = null;
-            result.Errors.Add("Invalid start time. It must be in future.");
+            responce.Succeed = false;
+            responce.Errors.Add("Invalid start time. It must be in future.");
         }
         else
         {
-            await _filmSessionRepository.AddAsync(_mapper.Map<FilmSession>(filmSession));
-            result.Succeed = true;
-            result.Data = "Session successfully added.";
+            var additionResult = await _filmSessionRepository.AddAsync(_mapper.Map<FilmSession>(filmSession));
+            if (additionResult)
+            {
+                responce.Succeed = true;
+            }
+            else
+            {
+                responce.Errors.Add("Such film does not exist.");
+            }
         }
 
-        return result;
+        return responce;
     }
 
-    public async Task<Result<string>> EditSessionAsync(int id, FilmSessionDTO filmSession)
+    public async Task<Result> EditSessionAsync(int id, FilmSessionDTO filmSession)
     {
-        var result = new Result<string>();
+        var responce = new Result();
 
         if (filmSession.StartsAt < DateTime.Now)
         {
-            result.Succeed = false;
-            result.Data = null;
-            result.Errors.Add("Invalid start time. It must be in future.");
+            responce.Succeed = false;
+            responce.Errors.Add("Invalid start time. It must be in future.");
         }
         else
         {
-            await _filmSessionRepository.EditAsync(id, _mapper.Map<FilmSession>(filmSession));
-            result.Succeed = true;
-            result.Data = "Session successfully edited.";
+            var updatingResult = await _filmSessionRepository.EditAsync(id, _mapper.Map<FilmSession>(filmSession));
+            if (updatingResult)
+            {
+                responce.Succeed = true;
+            }
+            else
+            {
+                responce.Succeed = false;
+                responce.Errors.Add("No such film or film session.");
+            }
         }
 
-        return result;
+        return responce;
     }
 
-    public void RemoveSession(int id)
+    public async Task<Result> RemoveSessionAsync(int id)
     {
-        _filmSessionRepository.Remove(id);
+        var responce = new Result();
+        var deletioResult = await _filmSessionRepository.RemoveAsync(id);
+        if (deletioResult)
+        {
+            responce.Succeed = true;
+        }
+        else
+        {
+            responce.Succeed = false;
+            responce.Errors.Add("No film session with such id.");
+        }
+
+        return responce;
     }
 
     public async Task<Result<List<FilmSessionDTO>>> GetAllSessionsAsync()

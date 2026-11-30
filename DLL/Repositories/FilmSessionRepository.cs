@@ -30,14 +30,14 @@ public class FilmSessionRepository : IFilmSessionRepository
 
     public async Task<bool> EditAsync(int id, FilmSession data)
     {
-        var filmToEdit = await _dbContext.FilmSessions.FirstOrDefaultAsync(fs => fs.Id == id);
-        if (await FilmExistAsync(data.FilmId) && filmToEdit != null)
+        var filmSessionToEdit = await _dbContext.FilmSessions.FirstOrDefaultAsync(fs => fs.Id == id);
+        if (await FilmExistAsync(data.FilmId) && filmSessionToEdit != null)
         {
-            filmToEdit.HallName = data.HallName;
-            filmToEdit.Price = data.Price;
-            filmToEdit.AvailableSeats = data.AvailableSeats;
-            filmToEdit.StartsAt = data.StartsAt;
-            filmToEdit.FilmId = data.FilmId;
+            filmSessionToEdit.HallName = data.HallName;
+            filmSessionToEdit.Price = data.Price;
+            filmSessionToEdit.AvailableSeats = data.AvailableSeats;
+            filmSessionToEdit.StartsAt = data.StartsAt;
+            filmSessionToEdit.FilmId = data.FilmId;
 
             await SaveChangesAsync();
 
