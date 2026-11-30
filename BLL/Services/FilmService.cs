@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using BLL.DTOs;
+using BLL.Models;
 using DLL.Repositories.Interfaces;
 using Domain.Entities;
 
@@ -15,31 +16,47 @@ public class FilmService
         _mapper = mapper;
     }
 
-    public async Task<List<FilmDTO>> GetAllAsync()
+    public async Task<Result<List<FilmDTO>>> GetAllAsync()
     {
+        var responce = new Result<List<FilmDTO>>();
         var films = await _filmRepository.GetAllAsync();
 
         if (films == null)
         {
-            return [];
+            responce.Succeed = false;
+            responce.Data = [];
+            responce.Errors.Add("Films not found.");
+        }
+        else
+        {
+            responce.Succeed = true;
+            responce.Data = _mapper.Map<List<FilmDTO>>(films);
         }
 
-        return _mapper.Map<List<FilmDTO>>(films);
+        return responce;
     }
 
-    public async Task<FilmDTO?> GetByIdAsync(int id)
+    public async Task<Result<FilmDTO>> GetByIdAsync(int id)
     {
+        var responce = new Result<FilmDTO>();
         var film = await _filmRepository.GetByIdAsync(id);
 
         if (film == null)
         {
-            return null;
+            responce.Succeed = false;
+            responce.Data = null;
+            responce.Errors.Add("Film with such id not found.");
+        }
+        else
+        {
+            responce.Succeed = true;
+            responce.Data = _mapper.Map<FilmDTO>(film);
         }
 
-        return _mapper.Map<FilmDTO>(film);
+        return responce;
     }
 
-    public async Task<List<FilmDTO>> SearchFilmByFiltersAsync(SearchFiltersDTO filters)
+    public async Task<Result<List<FilmDTO>>> SearchFilmByFiltersAsync(SearchFiltersDTO filters)
     {
         if (string.IsNullOrWhiteSpace(filters.Title) &&
             string.IsNullOrWhiteSpace(filters.Genre) &&
@@ -49,6 +66,8 @@ public class FilmService
         {
             return await GetAllAsync();
         }
+
+        var responce = new Result<List<FilmDTO>>();
 
         var hasTitle = !string.IsNullOrWhiteSpace(filters.Title);
         var title = filters.Title.Trim().ToLower();
@@ -72,21 +91,57 @@ public class FilmService
             (!hasKeyword || f.Title.ToLower().Contains(keyword) || f.Description.ToLower().Contains(keyword))
         );
 
-        return _mapper.Map<List<FilmDTO>>(filteredFilms);
+        if (filteredFilms == null)
+        {
+            responce.Succeed = false;
+            responce.Data = [];
+            responce.Errors.Add("No such films for this filters.");
+        }
+        else
+        {
+            responce.Succeed = true;
+            responce.Data = _mapper.Map<List<FilmDTO>>(filteredFilms);
+        }
+
+        return responce;
     }
 
-    public async Task AddAsync(FilmDTO film)
+    public async Task<Result> AddAsync(FilmDTO film)
     {
-        await _filmRepository.AddAsync(_mapper.Map<Film>(film));
+        var responce = new Result();
+        responce.Succeed = await _filmRepository.AddAsync(_mapper.Map<Film>(film));
+
+        if (!responce.Succeed)
+        {
+            responce.Errors.Add("Film with such title already exist.");
+        }
+
+        return responce;
     }
 
-    public async Task EditAsync(int id, FilmDTO film)
+    public async Task<Result> EditAsync(int id, FilmDTO film)
     {
-        await _filmRepository.EditAsync(id, _mapper.Map<Film>(film));
+        var responce = new Result();
+        responce.Succeed = await _filmRepository.EditAsync(id, _mapper.Map<Film>(film));
+
+        if (!responce.Succeed)
+        {
+            responce.Errors.Add("Film with such id does not exist.");
+        }
+
+        return responce;
     }
 
-    public void Remove(int id)
+    public async Task<Result> RemoveAsync(int id)
     {
-        _filmRepository.Remove(id);
+        var responce = new Result();
+        responce.Succeed = await _filmRepository.RemoveAsync(id);
+
+        if (!responce.Succeed)
+        {
+            responce.Errors.Add("Film with such id does not exist");
+        }
+
+        return responce;
     }
 }
