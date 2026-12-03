@@ -1,8 +1,9 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Domain.Entities;
+using Microsoft.AspNetCore.Identity;
 
 namespace BLL.Services;
 
-public class RolesSeederService(RoleManager<IdentityRole> roleManager)
+public class RolesSeederService(RoleManager<IdentityRole> roleManager, UserManager<User> userManager)
 {
     public async Task SeedRolesAsync()
     {
@@ -20,5 +21,21 @@ public class RolesSeederService(RoleManager<IdentityRole> roleManager)
         {
             await roleManager.CreateAsync(new IdentityRole("User"));
         }
+
+        var admin = new User { UserName = "admin", Email = "reallyCoolAdmin666@gmail.com" };
+        var manager = new User { UserName = "manager", Email = "reallyCoolManager666@gmail.com" };
+        var adminResult = await userManager.CreateAsync(admin, "Admin123!");
+        var managerResult = await userManager.CreateAsync(manager, "Manager123!");
+
+        if (adminResult.Succeeded)
+        {
+            await userManager.AddToRoleAsync(admin, "Admin");
+        }
+
+        if (managerResult.Succeeded)
+        {
+            await userManager.AddToRoleAsync(manager, "Manager");
+        }
+
     }
 }
