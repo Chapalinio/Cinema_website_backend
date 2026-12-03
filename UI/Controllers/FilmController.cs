@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using BLL.DTOs;
 using BLL.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using UI.Contracts.Common;
 using UI.Contracts.Film;
@@ -13,6 +14,7 @@ namespace UI.Controllers
     public class FilmController(FilmService filmService, FilmCreateRequestValidator createValidator, FilmUpdateRequestValidator updateValidator, IMapper mapper) : ControllerBase
     {
         [HttpGet("all")]
+        [AllowAnonymous]
         public async Task<ActionResult<List<FilmResponce>>> GetAllFilmsAsync()
         {
             var allFilmsResult = await filmService.GetAllAsync();
@@ -26,6 +28,7 @@ namespace UI.Controllers
         }
 
         [HttpGet("{id:int}")]
+        [AllowAnonymous]
         public async Task<ActionResult<FilmResponce>> GetFilmByIdAsync([FromRoute] int id)
         {
             var filmResult = await filmService.GetByIdAsync(id);
@@ -39,6 +42,7 @@ namespace UI.Controllers
         }
 
         [HttpPost("search")]
+        [AllowAnonymous]
         public async Task<ActionResult<List<FilmResponce>>> SearchFilmsByFilters([FromBody] SetFiltersRequest filters)
         {
             var searchResult = await filmService.SearchFilmByFiltersAsync(mapper.Map<SearchFiltersDTO>(filters));
@@ -52,6 +56,7 @@ namespace UI.Controllers
         }
 
         [HttpPost("add")]
+        [Authorize(Roles = "Admin, Manager")]
         public async Task<IActionResult> AddFilmAsync([FromBody] FilmCreateRequest film)
         {
             var createValidationResult = await createValidator.ValidateAsync(film);
@@ -71,6 +76,7 @@ namespace UI.Controllers
         }
 
         [HttpPut("edit/{id:int}")]
+        [Authorize(Roles = "Admin, Manager")]
         public async Task<IActionResult> EditFilmAsync([FromRoute] int id, [FromBody] FilmUpdateRequest film)
         {
             var updateValidationResult = await updateValidator.ValidateAsync(film);
@@ -90,6 +96,7 @@ namespace UI.Controllers
         }
 
         [HttpDelete("remove/{id:int}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> RemoveFilm([FromRoute] int id)
         {
             var removingResult = await filmService.RemoveAsync(id);

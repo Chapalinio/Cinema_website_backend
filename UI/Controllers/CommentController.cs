@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using BLL.DTOs;
 using BLL.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using UI.Contracts.Comment;
 using UI.Validators.Comment;
@@ -9,6 +10,7 @@ namespace UI.Controllers;
 
 [Route("api/comments")]
 [ApiController]
+[Authorize]
 public class CommentController(CommentService commentService, CommentCreateValidator commentCreateValidator, IMapper mapper) : ControllerBase
 {
     [HttpGet("by-film-title/{title}")]
@@ -50,6 +52,7 @@ public class CommentController(CommentService commentService, CommentCreateValid
     }
 
     [HttpPut("edit/{id:int}")]
+    [Authorize(Roles = "Admin, Manager")]
     public async Task<IActionResult> EditCommentAsync([FromRoute] int id, [FromBody] CommentCreateRequest comment)
     {
         var editingResult = await commentService.EditAsync(id, mapper.Map<CommentDTO>(comment));
@@ -64,6 +67,7 @@ public class CommentController(CommentService commentService, CommentCreateValid
     }
 
     [HttpDelete("remove/{id:int}")]
+    [Authorize(Roles = "Admin, Manager")]
     public async Task<IActionResult> DeleteComment([FromRoute] int id)
     {
         var removingResult = await commentService.RemoveAsync(id);
