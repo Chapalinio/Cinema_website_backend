@@ -11,6 +11,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using System.Text;
 using UI.MapperProfile;
 using UI.Validators.Comment;
@@ -69,6 +70,7 @@ public class Program
                 ValidIssuer = builder.Configuration["JWT: issuer"],
                 ValidAudience = builder.Configuration["JWT: audience"],
                 IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JWT: key"])),
+                RoleClaimType = ClaimTypes.Role,
                 ClockSkew = TimeSpan.Zero,
 
                 NameClaimType = JwtRegisteredClaimNames.UniqueName,
