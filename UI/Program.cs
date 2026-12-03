@@ -22,7 +22,7 @@ namespace homework10WEB_API;
 
 public class Program
 {
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
 
@@ -80,6 +80,7 @@ public class Program
 
         builder.Services.AddTransient<AuthService>();
         builder.Services.AddTransient<JwtTokenService>();
+        builder.Services.AddTransient<RolesSeederService>();
 
         builder.Services.AddTransient<IFilmSessionRepository, FilmSessionRepository>();
         builder.Services.AddTransient<FilmSessionService>();
@@ -140,6 +141,13 @@ public class Program
 
         app.UseAuthentication();
         app.UseAuthorization();
+
+        using (var scope = app.Services.CreateScope())
+        {
+            var services = scope.ServiceProvider;
+            var seeder = services.GetRequiredService<RolesSeederService>();
+            await seeder.SeedRolesAsync();
+        }
 
         app.MapControllers();
 
