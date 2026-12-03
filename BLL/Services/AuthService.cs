@@ -16,6 +16,7 @@ public class AuthService(UserManager<User> userManager, IMapper mapper, SignInMa
         if (result.Succeeded)
         {
             var createdUser = await userManager.FindByEmailAsync(user.Email);
+            await userManager.AddToRoleAsync(createdUser, "User");
             responce.Succeed = true;
             responce.Data = mapper.Map<UserDTO>(createdUser);
             responce.Errors = [];
@@ -52,7 +53,7 @@ public class AuthService(UserManager<User> userManager, IMapper mapper, SignInMa
             if (passwordCheck.Succeeded)
             {
                 responce.Succeed = true;
-                responce.Data = await tokenService.CreateTokenAsync(userToLogin);
+                responce.Data = await tokenService.CreateTokenAsync(userToLogin, (await userManager.GetRolesAsync(userToLogin)).ToList());
             }
             else
             {
