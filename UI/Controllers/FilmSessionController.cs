@@ -25,7 +25,7 @@ namespace UI.Controllers
         }
 
 
-        [HttpPost("add-sesion")]
+        [HttpPost("add-session")]
         public async Task<IActionResult> AddSessionAsync([FromBody] FilmSessionCreateRequest req)
         {
             var validationResult = await _filmSessionCreateValidator.ValidateAsync(req);
@@ -60,7 +60,7 @@ namespace UI.Controllers
 
                 if (serviceResult.Succeed)
                 {
-                    return Ok(serviceResult.Data);
+                    return Ok();
                 }
                 else
                 {
@@ -74,10 +74,17 @@ namespace UI.Controllers
         }
 
         [HttpDelete("remove/{id:int}")]
-        public IActionResult RemoveSession([FromRoute] int id)
+        public async Task<IActionResult> RemoveSessionAsync([FromRoute] int id)
         {
-            _filmSessionService.RemoveSession(id);
-            return NoContent();
+            var result = await _filmSessionService.RemoveSessionAsync(id);
+            if (result.Succeed)
+            {
+                return Ok();
+            }
+            else
+            {
+                return NotFound(result.Errors);
+            }
         }
 
         [HttpGet("all")]
