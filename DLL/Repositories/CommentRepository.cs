@@ -5,22 +5,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DLL.Repositories;
 
-public class CommentRepository : IRepository<Comment>
+public class CommentRepository(AppDbContext appContext) : IRepository<Comment>
 {
-    private readonly AppDbContext _appContext;
-    public CommentRepository(AppDbContext context)
-    {
-        _appContext = context;
-    }
-
     public async Task<bool> AddAsync(Comment comment)
     {
-        var existingComment = await _appContext.Comments.FirstOrDefaultAsync(c => c.Id == comment.Id);
+        var existingComment = await appContext.Comments.FirstOrDefaultAsync(c => c.Id == comment.Id);
         if (existingComment != null)
         {
             return false;
         }
-        await _appContext.Comments.AddAsync(comment);
+        await appContext.Comments.AddAsync(comment);
         await SaveChangesAsync();
         return true;
     }
@@ -46,7 +40,7 @@ public class CommentRepository : IRepository<Comment>
 
         if (commentToDelete != null)
         {
-            _appContext.Comments.Remove(commentToDelete);
+            appContext.Comments.Remove(commentToDelete);
             await SaveChangesAsync();
             return true;
         }
@@ -55,16 +49,16 @@ public class CommentRepository : IRepository<Comment>
     }
     public async Task<IEnumerable<Comment>?> GetAllAsync()
     {
-        return await _appContext.Comments.Include(c => c.Film).ToListAsync();
+        return await appContext.Comments.Include(c => c.Film).ToListAsync();
     }
 
     public async Task<Comment?> GetByIdAsync(int id)
     {
-        return await _appContext.Comments.FirstOrDefaultAsync(c => c.Id == id);
+        return await appContext.Comments.FirstOrDefaultAsync(c => c.Id == id);
     }
 
     public async Task SaveChangesAsync()
     {
-        await _appContext.SaveChangesAsync();
+        await appContext.SaveChangesAsync();
     }
 }

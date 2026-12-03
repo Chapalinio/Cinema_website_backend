@@ -6,19 +6,13 @@ using System.Linq.Expressions;
 
 namespace DLL.Repositories;
 
-public class FilmRepository : IFilmRepository
+public class FilmRepository(AppDbContext appContext) : IFilmRepository
 {
-    private readonly AppDbContext _appContext;
-    public FilmRepository(AppDbContext context)
-    {
-        _appContext = context;
-    }
-
     public async Task<bool> AddAsync(Film film)
     {
-        if (_appContext.Films.FirstOrDefault(f => f.Title == film.Title) == null)
+        if (appContext.Films.FirstOrDefault(f => f.Title == film.Title) == null)
         {
-            await _appContext.Films.AddAsync(film);
+            await appContext.Films.AddAsync(film);
             await SaveChangesAsync();
             return true;
         }
@@ -30,7 +24,7 @@ public class FilmRepository : IFilmRepository
 
     public async Task<bool> EditAsync(int id, Film film)
     {
-        var filmToEdit = _appContext.Films.FirstOrDefault(f => f.Id == id);
+        var filmToEdit = appContext.Films.FirstOrDefault(f => f.Id == id);
         if (filmToEdit != null)
         {
             filmToEdit.Title = film.Title;
@@ -52,10 +46,10 @@ public class FilmRepository : IFilmRepository
 
     public async Task<bool> RemoveAsync(int id)
     {
-        var filmToDelete = _appContext.Films.Include(f => f.FilmSessions).FirstOrDefault(f => f.Id == id);
+        var filmToDelete = appContext.Films.Include(f => f.FilmSessions).FirstOrDefault(f => f.Id == id);
         if (filmToDelete != null && !filmToDelete.FilmSessions.Any())
         {
-            _appContext.Films.Remove(filmToDelete);
+            appContext.Films.Remove(filmToDelete);
             await SaveChangesAsync();
             return true;
         }
@@ -67,21 +61,21 @@ public class FilmRepository : IFilmRepository
 
     public async Task<IEnumerable<Film>?> GetAllAsync()
     {
-        return await _appContext.Films.Include(f => f.Comments).ToListAsync();
+        return await appContext.Films.Include(f => f.Comments).ToListAsync();
     }
 
     public async Task<IEnumerable<Film>?> GetByConditionAsync(Expression<Func<Film, bool>> predicate)
     {
-        return await _appContext.Films.Where(predicate).ToListAsync();
+        return await appContext.Films.Where(predicate).ToListAsync();
     }
 
     public async Task<Film?> GetByIdAsync(int id)
     {
-        return _appContext.Films.Include(f => f.Comments).FirstOrDefault(f => f.Id == id);
+        return appContext.Films.Include(f => f.Comments).FirstOrDefault(f => f.Id == id);
     }
 
     public async Task SaveChangesAsync()
     {
-        await _appContext.SaveChangesAsync();
+        await appContext.SaveChangesAsync();
     }
 }
