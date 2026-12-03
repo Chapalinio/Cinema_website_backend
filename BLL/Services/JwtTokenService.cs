@@ -10,7 +10,7 @@ namespace BLL.Services;
 
 public class JwtTokenService(IConfiguration configuration)
 {
-    public async Task<LoginResponceDTO> CreateTokenAsync(User user)
+    public async Task<LoginResponceDTO> CreateTokenAsync(User user, List<string> roles)
     {
         var expiresAt = DateTime.UtcNow.AddMinutes(int.Parse(configuration["JWT:expiresMinutes"]));
         var claims = new List<Claim>()
@@ -20,6 +20,11 @@ public class JwtTokenService(IConfiguration configuration)
             new (JwtRegisteredClaimNames.Email, user.Email),
             new (JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
         };
+
+        foreach (var role in roles)
+        {
+            claims.Add(new Claim(ClaimTypes.Role, role));
+        }
 
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["JWT:key"]));
         var credential = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
