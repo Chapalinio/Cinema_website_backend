@@ -12,6 +12,7 @@ public class AppDbContext : IdentityDbContext<User>
 
     public DbSet<Film> Films { get; set; }
     public DbSet<FilmSession> FilmSessions { get; set; }
+    public DbSet<FilmSuggestion> FilmSuggestions { get; set; }
     public DbSet<Comment> Comments { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -23,6 +24,11 @@ public class AppDbContext : IdentityDbContext<User>
             e.HasMany(u => u.Comments)
             .WithOne(c => c.User)
             .HasForeignKey(c => c.UserId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasMany(u => u.FilmSuggestions)
+            .WithOne(fs => fs.User)
+            .HasForeignKey(fs => fs.UserId)
             .OnDelete(DeleteBehavior.Cascade);
         });
 
@@ -44,5 +50,14 @@ public class AppDbContext : IdentityDbContext<User>
         modelBuilder.Entity<FilmSession>(e => e.HasKey(fs => fs.Id));
 
         modelBuilder.Entity<Comment>(e => e.HasKey(c => c.Id));
+
+        modelBuilder.Entity<FilmSuggestion>(e =>
+        {
+            e.HasKey(fs => fs.Id);
+
+            e.HasOne(fs => fs.User)
+            .WithMany(u => u.FilmSuggestions)
+            .HasForeignKey(fs => fs.UserId);
+        });
     }
 }
