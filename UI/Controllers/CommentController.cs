@@ -1,9 +1,9 @@
-﻿using UI.Contracts.Comment;
+﻿using AutoMapper;
+using BLL.DTOs;
 using BLL.Services;
 using Microsoft.AspNetCore.Mvc;
+using UI.Contracts.Comment;
 using UI.Validators.Comment;
-using AutoMapper;
-using BLL.DTOs;
 
 namespace UI.Controllers;
 
@@ -22,43 +22,70 @@ public class CommentController : ControllerBase
         _mapper = mapper;
     }
 
-    [HttpGet("{title}")]
+    [HttpGet("by-film-title/{title}")]
     public async Task<ActionResult<List<CommentResponse>>> GetCommentsByFilmTitleAsync([FromRoute] string title)
     {
-        var comments = _mapper.Map<List<CommentResponse>>(await _commentService.GetAllByFilmTitleAsync(title));
-        
-        if(comments.Count == 0)
+        var result = await _commentService.GetAllByFilmTitleAsync(title);
+        if (result.Succeed)
+        {
+            var comments = _mapper.Map<List<CommentResponse>>(result.Data);
+            return Ok(comments);
+        }
+        else
         {
             return NotFound();
         }
-
-        return Ok(comments);
     }
 
     [HttpPost("add")]
     public async Task<IActionResult> CreateCommentAsync([FromBody] CommentCreateRequest comment)
     {
-        var result = await _commentCreateValidator.ValidateAsync(comment);
-        if (!result.IsValid)
-        {
-            return BadRequest(result.Errors);
-        }
+        var validationResult = await _commentCreateValidator.ValidateAsync(comment);
 
-        await _commentService.CreateAsync(_mapper.Map<CommentDTO>(comment));
-        return Created();
+        if (validationResult.IsValid)
+        {
+            var addingResult = await _commentService.CreateAsync(_mapper.Map<CommentDTO>(comment));
+            if (addingResult.Succeed)
+            {
+                return Created();
+            }
+            else
+            {
+                return BadRequest(addingResult.Errors);
+            }
+        }
+        else
+        {
+            return BadRequest(validationResult.Errors.Select(e => e.ErrorMessage));
+        }
     }
 
     [HttpPut("edit/{id:int}")]
     public async Task<IActionResult> EditCommentAsync([FromRoute] int id, [FromBody] CommentCreateRequest comment)
     {
-        await _commentService.EditAsync(id, _mapper.Map<CommentDTO>(comment));
-        return NoContent();
+        var editingResult = await _commentService.EditAsync(id, _mapper.Map<CommentDTO>(comment));
+        if (editingResult.Succeed)
+        {
+            return NoContent();
+        }
+        else
+        {
+            return BadRequest(editingResult.Errors);
+        }
     }
 
     [HttpDelete("remove/{id:int}")]
-    public IActionResult DeleteComment([FromRoute] int id)
+    public async Task<IActionResult> DeleteComment([FromRoute] int id)
     {
-        _commentService.Remove(id);
-        return NoContent();
+        var removingResult = await _commentService.RemoveAsync(id);
+        if (removingResult.Succeed)
+        {
+            return NoContent();
+        }
+        else
+        {
+            return BadRequest(removingResult.Errors);
+        }
+
     }
 }
