@@ -13,13 +13,19 @@ public class CommentRepository : IRepository<Comment>
         _appContext = context;
     }
 
-    public async Task AddAsync(Comment comment)
+    public async Task<bool> AddAsync(Comment comment)
     {
+        var existingComment = await _appContext.Comments.FirstOrDefaultAsync(c => c.Id == comment.Id);
+        if (existingComment != null)
+        {
+            return false;
+        }
         await _appContext.Comments.AddAsync(comment);
         await SaveChangesAsync();
+        return true;
     }
 
-    public async Task EditAsync(int id, Comment comment)
+    public async Task<bool> EditAsync(int id, Comment comment)
     {
         var commentToEdit = await GetByIdAsync(id);
 
@@ -28,10 +34,13 @@ public class CommentRepository : IRepository<Comment>
             commentToEdit.Text = comment.Text;
             commentToEdit.Edited = true;
             await SaveChangesAsync();
+            return true;
         }
+
+        return false;
     }
 
-    public async void Remove(int id)
+    public async Task<bool> RemoveAsync(int id)
     {
         var commentToDelete = await GetByIdAsync(id);
 
@@ -39,9 +48,11 @@ public class CommentRepository : IRepository<Comment>
         {
             _appContext.Comments.Remove(commentToDelete);
             await SaveChangesAsync();
+            return true;
         }
-    }
 
+        return false;
+    }
     public async Task<IEnumerable<Comment>?> GetAllAsync()
     {
         return await _appContext.Comments.Include(c => c.Film).ToListAsync();
@@ -49,7 +60,7 @@ public class CommentRepository : IRepository<Comment>
 
     public async Task<Comment?> GetByIdAsync(int id)
     {
-        return _appContext.Comments.FirstOrDefault(c => c.Id == id);
+        return await _appContext.Comments.FirstOrDefaultAsync(c => c.Id == id);
     }
 
     public async Task SaveChangesAsync()
