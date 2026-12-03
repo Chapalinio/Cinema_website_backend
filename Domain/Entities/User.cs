@@ -11,4 +11,5 @@ public class User : IdentityUser
     public int Age { get; set; }
 
     public List<Comment> Comments { get; set; } = [];
+    public List<FilmSuggestion> FilmSuggestions { get; set; } = [];
 }
