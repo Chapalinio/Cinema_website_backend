@@ -9,32 +9,20 @@ namespace UI.Controllers;
 
 [Route("api/users")]
 [ApiController]
-public class UserController : ControllerBase
+public class UserController(AuthService authService, UserRegisterRequestValidator registerValidator, UserLoginRequestValidator loginValidator, IMapper mapper) : ControllerBase
 {
-    private readonly AuthService _authService;
-    private readonly UserRegisterRequestValidator _registerValidator;
-    private readonly UserLoginRequestValidator _loginValidator;
-    private readonly IMapper _mapper;
-    public UserController(AuthService service, UserRegisterRequestValidator registerValidator, IMapper mapper, UserLoginRequestValidator loginValidator)
-    {
-        _authService = service;
-        _registerValidator = registerValidator;
-        _mapper = mapper;
-        _loginValidator = loginValidator;
-    }
-
     [HttpPost("register")]
     public async Task<ActionResult<UserResponce>> Register([FromBody] UserRegisterRequest user)
     {
-        var validationResult = await _registerValidator.ValidateAsync(user);
+        var validationResult = await registerValidator.ValidateAsync(user);
 
         if (validationResult.IsValid)
         {
-            var responce = await _authService.RegisterUserAsync(_mapper.Map<UserDTO>(user), user.Password);
+            var responce = await authService.RegisterUserAsync(mapper.Map<UserDTO>(user), user.Password);
 
             if (responce.Succeed)
             {
-                return Ok(_mapper.Map<UserResponce>(responce.Data));
+                return Ok(mapper.Map<UserResponce>(responce.Data));
             }
             else
             {
@@ -50,11 +38,11 @@ public class UserController : ControllerBase
     [HttpPost("login")]
     public async Task<ActionResult<LoginResponce>> Login([FromBody] UserLoginRequest req)
     {
-        var validationResult = await _loginValidator.ValidateAsync(req);
+        var validationResult = await loginValidator.ValidateAsync(req);
 
         if (validationResult.IsValid)
         {
-            var responce = await _authService.LoginAsync(_mapper.Map<UserLoginDTO>(req));
+            var responce = await authService.LoginAsync(mapper.Map<UserLoginDTO>(req));
 
             if (responce.Succeed)
             {
@@ -74,11 +62,11 @@ public class UserController : ControllerBase
     [HttpGet("get-profile/{id}")]
     public async Task<ActionResult<UserProfileResponce>> GetUserProfile([FromRoute] string id)
     {
-        var responce = await _authService.GetUserByIdAsync(id);
+        var responce = await authService.GetUserByIdAsync(id);
 
         if (responce.Succeed)
         {
-            return Ok(_mapper.Map<UserProfileResponce>(responce.Data));
+            return Ok(mapper.Map<UserProfileResponce>(responce.Data));
         }
         else
         {

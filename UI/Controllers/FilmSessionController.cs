@@ -9,30 +9,16 @@ namespace UI.Controllers
 {
     [Route("api/sessions")]
     [ApiController]
-    public class FilmSessionController : ControllerBase
+    public class FilmSessionController(FilmSessionService filmSessionService, IMapper mapper, FilmSessionUpdateRequestValidator filmSessionUpdateValidator, FilmSessionCreateRequestValidator filmSessionCreateValidator) : ControllerBase
     {
-        private readonly FilmSessionService _filmSessionService;
-        private readonly IMapper _mapper;
-        private readonly FilmSessionCreateRequestValidator _filmSessionCreateValidator;
-        private readonly FilmSessionUpdateRequestValidator _filmSessionUpdateValidator;
-
-        public FilmSessionController(FilmSessionService service, IMapper mapper, FilmSessionUpdateRequestValidator updateValidator, FilmSessionCreateRequestValidator createValidator)
-        {
-            _filmSessionService = service;
-            _mapper = mapper;
-            _filmSessionCreateValidator = createValidator;
-            _filmSessionUpdateValidator = updateValidator;
-        }
-
-
         [HttpPost("add-session")]
         public async Task<IActionResult> AddSessionAsync([FromBody] FilmSessionCreateRequest req)
         {
-            var validationResult = await _filmSessionCreateValidator.ValidateAsync(req);
+            var validationResult = await filmSessionCreateValidator.ValidateAsync(req);
 
             if (validationResult.IsValid)
             {
-                var serviceResult = await _filmSessionService.AddSessionAsync(_mapper.Map<FilmSessionDTO>(req));
+                var serviceResult = await filmSessionService.AddSessionAsync(mapper.Map<FilmSessionDTO>(req));
 
                 if (serviceResult.Succeed)
                 {
@@ -52,11 +38,11 @@ namespace UI.Controllers
         [HttpPut("edit/{id:int}")]
         public async Task<IActionResult> EditSessionAsync([FromRoute] int id, [FromBody] FilmSessionUpdateRequest req)
         {
-            var validationResult = await _filmSessionUpdateValidator.ValidateAsync(req);
+            var validationResult = await filmSessionUpdateValidator.ValidateAsync(req);
 
             if (validationResult.IsValid)
             {
-                var serviceResult = await _filmSessionService.EditSessionAsync(id, _mapper.Map<FilmSessionDTO>(req));
+                var serviceResult = await filmSessionService.EditSessionAsync(id, mapper.Map<FilmSessionDTO>(req));
 
                 if (serviceResult.Succeed)
                 {
@@ -76,7 +62,7 @@ namespace UI.Controllers
         [HttpDelete("remove/{id:int}")]
         public async Task<IActionResult> RemoveSessionAsync([FromRoute] int id)
         {
-            var result = await _filmSessionService.RemoveSessionAsync(id);
+            var result = await filmSessionService.RemoveSessionAsync(id);
             if (result.Succeed)
             {
                 return Ok();
@@ -90,11 +76,11 @@ namespace UI.Controllers
         [HttpGet("all")]
         public async Task<ActionResult<List<FilmSessionResponce>>> GetAllSessionsAsync()
         {
-            var result = await _filmSessionService.GetAllSessionsAsync();
+            var result = await filmSessionService.GetAllSessionsAsync();
 
             if (result.Succeed)
             {
-                return Ok(_mapper.Map<List<FilmSessionResponce>>(result.Data));
+                return Ok(mapper.Map<List<FilmSessionResponce>>(result.Data));
             }
             else
             {

@@ -9,26 +9,15 @@ namespace UI.Controllers;
 
 [Route("api/comments")]
 [ApiController]
-public class CommentController : ControllerBase
+public class CommentController(CommentService commentService, CommentCreateValidator commentCreateValidator, IMapper mapper) : ControllerBase
 {
-    private readonly CommentService _commentService;
-    private readonly CommentCreateValidator _commentCreateValidator;
-    private readonly IMapper _mapper;
-
-    public CommentController(CommentService service, CommentCreateValidator validator, IMapper mapper)
-    {
-        _commentService = service;
-        _commentCreateValidator = validator;
-        _mapper = mapper;
-    }
-
     [HttpGet("by-film-title/{title}")]
     public async Task<ActionResult<List<CommentResponse>>> GetCommentsByFilmTitleAsync([FromRoute] string title)
     {
-        var result = await _commentService.GetAllByFilmTitleAsync(title);
+        var result = await commentService.GetAllByFilmTitleAsync(title);
         if (result.Succeed)
         {
-            var comments = _mapper.Map<List<CommentResponse>>(result.Data);
+            var comments = mapper.Map<List<CommentResponse>>(result.Data);
             return Ok(comments);
         }
         else
@@ -40,11 +29,11 @@ public class CommentController : ControllerBase
     [HttpPost("add")]
     public async Task<IActionResult> CreateCommentAsync([FromBody] CommentCreateRequest comment)
     {
-        var validationResult = await _commentCreateValidator.ValidateAsync(comment);
+        var validationResult = await commentCreateValidator.ValidateAsync(comment);
 
         if (validationResult.IsValid)
         {
-            var addingResult = await _commentService.CreateAsync(_mapper.Map<CommentDTO>(comment));
+            var addingResult = await commentService.CreateAsync(mapper.Map<CommentDTO>(comment));
             if (addingResult.Succeed)
             {
                 return Created();
@@ -63,7 +52,7 @@ public class CommentController : ControllerBase
     [HttpPut("edit/{id:int}")]
     public async Task<IActionResult> EditCommentAsync([FromRoute] int id, [FromBody] CommentCreateRequest comment)
     {
-        var editingResult = await _commentService.EditAsync(id, _mapper.Map<CommentDTO>(comment));
+        var editingResult = await commentService.EditAsync(id, mapper.Map<CommentDTO>(comment));
         if (editingResult.Succeed)
         {
             return NoContent();
@@ -77,7 +66,7 @@ public class CommentController : ControllerBase
     [HttpDelete("remove/{id:int}")]
     public async Task<IActionResult> DeleteComment([FromRoute] int id)
     {
-        var removingResult = await _commentService.RemoveAsync(id);
+        var removingResult = await commentService.RemoveAsync(id);
         if (removingResult.Succeed)
         {
             return NoContent();
