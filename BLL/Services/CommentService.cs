@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using BLL.DTOs;
+using BLL.Models;
 using DLL.Repositories.Interfaces;
 using Domain.Entities;
 namespace BLL.Services;
@@ -14,34 +15,80 @@ public class CommentService
         _mapper = mapper;
     }
 
-    public async Task CreateAsync(CommentDTO comment)
+    public async Task<Result> CreateAsync(CommentDTO comment)
     {
+        var responce = new Result();
+
         Comment newComment = _mapper.Map<Comment>(comment);
-        newComment.CreatedAt = DateTime.Now;
-        await _commentRepository.AddAsync(newComment);
+        newComment.CreatedAt = DateTime.UtcNow;
+
+        var adingResult = await _commentRepository.AddAsync(newComment);
+
+        if (adingResult)
+        {
+            responce.Succeed = true;
+        }
+        else
+        {
+            responce.Succeed = false;
+            responce.Errors.Add("Comment with the same ID already exists.");
+        }
+
+        return responce;
     }
 
-    public async Task EditAsync(int id, CommentDTO comment)
+    public async Task<Result> EditAsync(int id, CommentDTO comment)
     {
-        await _commentRepository.EditAsync(id, _mapper.Map<Comment>(comment));
+        var responce = new Result();
+        var editingResult = await _commentRepository.EditAsync(id, _mapper.Map<Comment>(comment));
+
+        if (editingResult)
+        {
+            responce.Succeed = true;
+        }
+        else
+        {
+            responce.Succeed = false;
+            responce.Errors.Add("Failed to edit comment.");
+        }
+
+        return responce;
     }
 
-    public void Remove(int id)
+    public async Task<Result> RemoveAsync(int id)
     {
-        _commentRepository.Remove(id);
+        var responce = new Result();
+        var removingResult = await _commentRepository.RemoveAsync(id);
+
+        if (removingResult)
+        {
+            responce.Succeed = true;
+        }
+        else
+        {
+            responce.Succeed = false;
+            responce.Errors.Add("Failed to remove comment.");
+        }
+
+        return responce;
     }
 
-    public async Task<List<CommentDTO>> GetAllByFilmTitleAsync(string title)
+    public async Task<Result<List<CommentDTO>>> GetAllByFilmTitleAsync(string title)
     {
+        var responce = new Result<List<CommentDTO>>();
         var comments = await _commentRepository.GetAllAsync();
 
         if (comments == null)
         {
-            return [];
+            responce.Succeed = false;
+            responce.Data = [];
+        }
+        else
+        {
+            responce.Succeed = true;
+            responce.Data = _mapper.Map<List<CommentDTO>>(comments.Where(c => c.Film != null && c.Film.Title == title));
         }
 
-        var responce = comments.Where(c => c.Film != null && c.Film.Title == title);
-
-        return _mapper.Map<List<CommentDTO>>(responce);
+        return responce;
     }
 }
