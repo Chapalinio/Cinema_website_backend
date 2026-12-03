@@ -6,30 +6,18 @@ using Microsoft.AspNetCore.Identity;
 
 namespace BLL.Services;
 
-public class AuthService
+public class AuthService(UserManager<User> userManager, IMapper mapper, SignInManager<User> signInManager, JwtTokenService tokenService)
 {
-    private readonly UserManager<User> _userManager;
-    private readonly IMapper _mapper;
-    private readonly SignInManager<User> _signInManager;
-    private readonly JwtTokenService _tokenService;
-    public AuthService(UserManager<User> userManager, IMapper mapper, SignInManager<User> signInManager, JwtTokenService tokenService)
-    {
-        _userManager = userManager;
-        _mapper = mapper;
-        _signInManager = signInManager;
-        _tokenService = tokenService;
-    }
-
     public async Task<Result<UserDTO>> RegisterUserAsync(UserDTO user, string password)
     {
         var responce = new Result<UserDTO>();
-        var result = await _userManager.CreateAsync(_mapper.Map<User>(user), password);
+        var result = await userManager.CreateAsync(mapper.Map<User>(user), password);
 
         if (result.Succeeded)
         {
-            var createdUser = await _userManager.FindByEmailAsync(user.Email);
+            var createdUser = await userManager.FindByEmailAsync(user.Email);
             responce.Succeed = true;
-            responce.Data = _mapper.Map<UserDTO>(createdUser);
+            responce.Data = mapper.Map<UserDTO>(createdUser);
             responce.Errors = [];
         }
         else
@@ -45,11 +33,11 @@ public class AuthService
     {
         var responce = new Result<LoginResponceDTO>();
 
-        var userToLogin = await _userManager.FindByEmailAsync(user.Login);
+        var userToLogin = await userManager.FindByEmailAsync(user.Login);
 
         if (userToLogin == null)
         {
-            userToLogin = await _userManager.FindByNameAsync(user.Login);
+            userToLogin = await userManager.FindByNameAsync(user.Login);
         }
 
         if (userToLogin == null)
@@ -59,12 +47,12 @@ public class AuthService
         }
         else
         {
-            var passwordCheck = await _signInManager.CheckPasswordSignInAsync(userToLogin, user.Password, false);
+            var passwordCheck = await signInManager.CheckPasswordSignInAsync(userToLogin, user.Password, false);
 
             if (passwordCheck.Succeeded)
             {
                 responce.Succeed = true;
-                responce.Data = await _tokenService.CreateTokenAsync(userToLogin);
+                responce.Data = await tokenService.CreateTokenAsync(userToLogin);
             }
             else
             {
@@ -79,7 +67,7 @@ public class AuthService
     public async Task<Result<UserDTO>> GetUserByIdAsync(string id)
     {
         var responce = new Result<UserDTO>();
-        var result = await _userManager.FindByIdAsync(id);
+        var result = await userManager.FindByIdAsync(id);
 
         if (result == null)
         {
@@ -89,7 +77,7 @@ public class AuthService
         else
         {
             responce.Succeed = true;
-            responce.Data = _mapper.Map<UserDTO>(result);
+            responce.Data = mapper.Map<UserDTO>(result);
         }
 
         return responce;

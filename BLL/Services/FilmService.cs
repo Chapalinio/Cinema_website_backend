@@ -6,20 +6,12 @@ using Domain.Entities;
 
 namespace BLL.Services;
 
-public class FilmService
+public class FilmService(IFilmRepository filmRepository, IMapper mapper)
 {
-    private readonly IFilmRepository _filmRepository;
-    private readonly IMapper _mapper;
-    public FilmService(IFilmRepository repository, IMapper mapper)
-    {
-        _filmRepository = repository;
-        _mapper = mapper;
-    }
-
     public async Task<Result<List<FilmDTO>>> GetAllAsync()
     {
         var responce = new Result<List<FilmDTO>>();
-        var films = await _filmRepository.GetAllAsync();
+        var films = await filmRepository.GetAllAsync();
 
         if (films == null)
         {
@@ -30,7 +22,7 @@ public class FilmService
         else
         {
             responce.Succeed = true;
-            responce.Data = _mapper.Map<List<FilmDTO>>(films);
+            responce.Data = mapper.Map<List<FilmDTO>>(films);
         }
 
         return responce;
@@ -39,7 +31,7 @@ public class FilmService
     public async Task<Result<FilmDTO>> GetByIdAsync(int id)
     {
         var responce = new Result<FilmDTO>();
-        var film = await _filmRepository.GetByIdAsync(id);
+        var film = await filmRepository.GetByIdAsync(id);
 
         if (film == null)
         {
@@ -50,7 +42,7 @@ public class FilmService
         else
         {
             responce.Succeed = true;
-            responce.Data = _mapper.Map<FilmDTO>(film);
+            responce.Data = mapper.Map<FilmDTO>(film);
         }
 
         return responce;
@@ -83,7 +75,7 @@ public class FilmService
 
         var hasYear = filters.ReleaseYear > 0;
 
-        var filteredFilms = await _filmRepository.GetByConditionAsync(f =>
+        var filteredFilms = await filmRepository.GetByConditionAsync(f =>
             (!hasTitle || f.Title.ToLower().Contains(title)) &&
             (!hasGenre || f.Genre.ToLower().Contains(genre)) &&
             (!hasCountry || f.Country.ToLower().Contains(country)) &&
@@ -100,7 +92,7 @@ public class FilmService
         else
         {
             responce.Succeed = true;
-            responce.Data = _mapper.Map<List<FilmDTO>>(filteredFilms);
+            responce.Data = mapper.Map<List<FilmDTO>>(filteredFilms);
         }
 
         return responce;
@@ -109,7 +101,7 @@ public class FilmService
     public async Task<Result> AddAsync(FilmDTO film)
     {
         var responce = new Result();
-        responce.Succeed = await _filmRepository.AddAsync(_mapper.Map<Film>(film));
+        responce.Succeed = await filmRepository.AddAsync(mapper.Map<Film>(film));
 
         if (!responce.Succeed)
         {
@@ -122,7 +114,7 @@ public class FilmService
     public async Task<Result> EditAsync(int id, FilmDTO film)
     {
         var responce = new Result();
-        responce.Succeed = await _filmRepository.EditAsync(id, _mapper.Map<Film>(film));
+        responce.Succeed = await filmRepository.EditAsync(id, mapper.Map<Film>(film));
 
         if (!responce.Succeed)
         {
@@ -135,7 +127,7 @@ public class FilmService
     public async Task<Result> RemoveAsync(int id)
     {
         var responce = new Result();
-        responce.Succeed = await _filmRepository.RemoveAsync(id);
+        responce.Succeed = await filmRepository.RemoveAsync(id);
 
         if (!responce.Succeed)
         {

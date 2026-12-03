@@ -6,17 +6,8 @@ using Domain.Entities;
 
 namespace BLL.Services;
 
-public class FilmSessionService
+public class FilmSessionService(IFilmSessionRepository filmSessionRepository, IMapper mapper)
 {
-    private readonly IFilmSessionRepository _filmSessionRepository;
-    private readonly IMapper _mapper;
-
-    public FilmSessionService(IFilmSessionRepository repository, IMapper mapper)
-    {
-        _filmSessionRepository = repository;
-        _mapper = mapper;
-    }
-
     public async Task<Result> AddSessionAsync(FilmSessionDTO filmSession)
     {
         var responce = new Result();
@@ -28,7 +19,7 @@ public class FilmSessionService
         }
         else
         {
-            var additionResult = await _filmSessionRepository.AddAsync(_mapper.Map<FilmSession>(filmSession));
+            var additionResult = await filmSessionRepository.AddAsync(mapper.Map<FilmSession>(filmSession));
             if (additionResult)
             {
                 responce.Succeed = true;
@@ -53,7 +44,7 @@ public class FilmSessionService
         }
         else
         {
-            var updatingResult = await _filmSessionRepository.EditAsync(id, _mapper.Map<FilmSession>(filmSession));
+            var updatingResult = await filmSessionRepository.EditAsync(id, mapper.Map<FilmSession>(filmSession));
             if (updatingResult)
             {
                 responce.Succeed = true;
@@ -71,7 +62,7 @@ public class FilmSessionService
     public async Task<Result> RemoveSessionAsync(int id)
     {
         var responce = new Result();
-        var deletioResult = await _filmSessionRepository.RemoveAsync(id);
+        var deletioResult = await filmSessionRepository.RemoveAsync(id);
         if (deletioResult)
         {
             responce.Succeed = true;
@@ -88,7 +79,7 @@ public class FilmSessionService
     public async Task<Result<List<FilmSessionDTO>>> GetAllSessionsAsync()
     {
         var result = new Result<List<FilmSessionDTO>>();
-        var filmSessions = _mapper.Map<List<FilmSessionDTO>>(await _filmSessionRepository.GetAllAsync());
+        var filmSessions = mapper.Map<List<FilmSessionDTO>>(await filmSessionRepository.GetAllAsync());
 
         if (filmSessions == null || filmSessions.Count == 0)
         {

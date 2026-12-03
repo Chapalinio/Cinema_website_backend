@@ -8,17 +8,11 @@ using System.Text;
 
 namespace BLL.Services;
 
-public class JwtTokenService
+public class JwtTokenService(IConfiguration configuration)
 {
-    private readonly IConfiguration _configuration;
-    public JwtTokenService(IConfiguration configuration)
-    {
-        _configuration = configuration;
-    }
-
     public async Task<LoginResponceDTO> CreateTokenAsync(User user)
     {
-        var expiresAt = DateTime.UtcNow.AddMinutes(int.Parse(_configuration["JWT:expiresMinutes"]));
+        var expiresAt = DateTime.UtcNow.AddMinutes(int.Parse(configuration["JWT:expiresMinutes"]));
         var claims = new List<Claim>()
         {
             new (JwtRegisteredClaimNames.Sub, user.Id),
@@ -27,12 +21,12 @@ public class JwtTokenService
             new (JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
         };
 
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["JWT:key"]));
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["JWT:key"]));
         var credential = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
         var token = new JwtSecurityToken(
-            issuer: _configuration["JWT:issuer"],
-            audience: _configuration["JWT:audience"],
+            issuer: configuration["JWT:issuer"],
+            audience: configuration["JWT:audience"],
             claims: claims,
             expires: expiresAt,
             signingCredentials: credential);
