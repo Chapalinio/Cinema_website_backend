@@ -6,6 +6,7 @@ using UI.Contracts.Comment;
 using UI.Contracts.Common;
 using UI.Contracts.Film;
 using UI.Contracts.FilmSession;
+using UI.Contracts.FilmSuggestion;
 using UI.Contracts.User;
 
 namespace UI.MapperProfile;
@@ -38,5 +39,9 @@ public class ReqResToDtoProfile : Profile
         CreateMap<FilmSessionCreateRequest, FilmSessionDTO>().ReverseMap();
         CreateMap<FilmSessionUpdateRequest, FilmSessionDTO>().ReverseMap();
         CreateMap<FilmSessionResponce, FilmSessionDTO>().ReverseMap();
+
+        //FILM SUGGESTION
+        CreateMap<FilmSuggestionCreateRequest, FilmSuggestionDTO>().ReverseMap();
+        CreateMap<FilmSuggestionResponce, FilmSuggestionDTO>().ReverseMap();
     }
 }
