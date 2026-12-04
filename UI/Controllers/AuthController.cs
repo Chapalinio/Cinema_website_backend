@@ -8,9 +8,9 @@ using UI.Validators.User;
 
 namespace UI.Controllers;
 
-[Route("api/users")]
+[Route("api/auth")]
 [ApiController]
-public class UserController(AuthService authService, UserRegisterRequestValidator registerValidator, UserLoginRequestValidator loginValidator, IMapper mapper) : ControllerBase
+public class AuthController(AuthService authService, UserRegisterRequestValidator registerValidator, UserLoginRequestValidator loginValidator, IMapper mapper) : ControllerBase
 {
     [HttpPost("register")]
     [AllowAnonymous]
