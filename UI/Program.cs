@@ -58,7 +58,13 @@ public class Program
             options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(1);
         }).AddRoles<IdentityRole>().AddEntityFrameworkStores<AppDbContext>().AddSignInManager();
 
-        builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer("JwtBearer", options =>
+        builder.Services.AddAuthentication(options =>
+        {
+            options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+            options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+        })
+        .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
         {
             options.MapInboundClaims = false;
             options.TokenValidationParameters = new TokenValidationParameters()
@@ -67,9 +73,9 @@ public class Program
                 ValidateAudience = true,
                 ValidateLifetime = true,
                 ValidateIssuerSigningKey = true,
-                ValidIssuer = builder.Configuration["JWT: issuer"],
-                ValidAudience = builder.Configuration["JWT: audience"],
-                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JWT: key"])),
+                ValidIssuer = builder.Configuration["JWT:issuer"],
+                ValidAudience = builder.Configuration["JWT:audience"],
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JWT:key"])),
                 RoleClaimType = ClaimTypes.Role,
                 ClockSkew = TimeSpan.Zero,
 
@@ -83,6 +89,9 @@ public class Program
         builder.Services.AddTransient<AuthService>();
         builder.Services.AddTransient<JwtTokenService>();
         builder.Services.AddTransient<RolesSeederService>();
+
+        builder.Services.AddTransient<IFilmSuggestionRepository, FilmSuggestionRepository>();
+        builder.Services.AddTransient<FilmSuggestionService>();
 
         builder.Services.AddTransient<IFilmSessionRepository, FilmSessionRepository>();
         builder.Services.AddTransient<FilmSessionService>();
