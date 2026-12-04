@@ -168,4 +168,32 @@ public class UserAccountService(UserManager<User> userManager, IMapper mapper)
 
         return responce;
     }
+
+    public async Task<Result> RemoveRole(string userId, string role)
+    {
+        var responce = new Result();
+        var user = await userManager.FindByIdAsync(userId);
+
+        if (user == null)
+        {
+            responce.Succeed = false;
+            responce.Errors.Add("User not found");
+        }
+        else
+        {
+            var result = await userManager.RemoveFromRoleAsync(user, role);
+
+            if (result.Succeeded)
+            {
+                responce.Succeed = true;
+            }
+            else
+            {
+                responce.Succeed = false;
+                responce.Errors.AddRange(result.Errors.Select(e => e.Description));
+            }
+        }
+
+        return responce;
+    }
 }
