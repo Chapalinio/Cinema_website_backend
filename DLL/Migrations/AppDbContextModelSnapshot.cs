@@ -15,7 +15,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261120205908_AddNewUserFields";
+    public override string LastMigrationId => "20261204141258_addFilmSuggestions";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -126,6 +126,57 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("FilmId");
 
                 b.ToTable("FilmSessions");
+            });
+
+        modelBuilder.Entity("Domain.Entities.FilmSuggestion", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Country")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Description")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("FilmUrl")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Genre")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("LengthInMinutes")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("PosterUrl")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("ReleaseYear")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("Status")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Title")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("UserId")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("UserId");
+
+                b.ToTable("FilmSuggestions");
             });
 
         modelBuilder.Entity("Domain.Entities.User", b =>
@@ -369,6 +420,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Film");
             });
 
+        modelBuilder.Entity("Domain.Entities.FilmSuggestion", b =>
+            {
+                b.HasOne("Domain.Entities.User", "User")
+                    .WithMany("FilmSuggestions")
+                    .HasForeignKey("UserId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
+            });
+
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
             {
                 b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -430,6 +492,8 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("Domain.Entities.User", b =>
             {
                 b.Navigation("Comments");
+
+                b.Navigation("FilmSuggestions");
             });
 #pragma warning restore 612, 618
     }
