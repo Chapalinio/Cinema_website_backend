@@ -73,7 +73,7 @@ public class FilmSuggestionRepository(AppDbContext appContext) : IFilmSuggestion
         return true;
     }
 
-    public async Task<List<FilmSuggestion>> GetAllByUserId(string userId)
+    public async Task<List<FilmSuggestion>?> GetAllByUserIdAsync(string userId)
     {
         return await appContext.FilmSuggestions.Where(fs => fs.UserId == userId).ToListAsync();
     }
