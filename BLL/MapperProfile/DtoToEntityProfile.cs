@@ -17,6 +17,9 @@ public class DtoToEntityProfile : Profile
         //FILM
         CreateMap<FilmDTO, Film>().ReverseMap();
 
+        //FILM SUGGESTION
+        CreateMap<FilmSuggestionDTO, FilmSuggestion>().ReverseMap();
+
         //COMMENT
         CreateMap<CommentDTO, Comment>().ReverseMap();
 
