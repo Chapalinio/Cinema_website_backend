@@ -61,20 +61,4 @@ public class UserController(AuthService authService, UserRegisterRequestValidato
             return BadRequest(validationResult.Errors.Select(e => e.ErrorMessage));
         }
     }
-
-    [Authorize]
-    [HttpGet("get-profile/{id}")]
-    public async Task<ActionResult<UserProfileResponce>> GetUserProfile([FromRoute] string id)
-    {
-        var responce = await authService.GetUserByIdAsync(id);
-
-        if (responce.Succeed)
-        {
-            return Ok(mapper.Map<UserProfileResponce>(responce.Data));
-        }
-        else
-        {
-            return NotFound(responce.Errors);
-        }
-    }
 }
