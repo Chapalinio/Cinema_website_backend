@@ -14,6 +14,7 @@ public class AppDbContext : IdentityDbContext<User>
     public DbSet<FilmSession> FilmSessions { get; set; }
     public DbSet<FilmSuggestion> FilmSuggestions { get; set; }
     public DbSet<Comment> Comments { get; set; }
+    public DbSet<RefreshToken> RefreshTokens { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -58,6 +59,15 @@ public class AppDbContext : IdentityDbContext<User>
             e.HasOne(fs => fs.User)
             .WithMany(u => u.FilmSuggestions)
             .HasForeignKey(fs => fs.UserId);
+        });
+
+        modelBuilder.Entity<RefreshToken>(e =>
+        {
+            e.HasIndex(rt => rt.TokenHash).IsUnique();
+
+            e.HasOne(rt => rt.User)
+            .WithMany(u => u.RefreshTokens)
+            .HasForeignKey(rt => rt.UserId);
         });
     }
 }
