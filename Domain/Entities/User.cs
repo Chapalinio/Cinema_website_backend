@@ -12,4 +12,5 @@ public class User : IdentityUser
 
     public List<Comment> Comments { get; set; } = [];
     public List<FilmSuggestion> FilmSuggestions { get; set; } = [];
+    public List<RefreshToken> RefreshTokens { get; set; } = [];
 }
