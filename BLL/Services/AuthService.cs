@@ -1,12 +1,13 @@
 ﻿using AutoMapper;
 using BLL.DTOs.User;
 using BLL.Models;
+using DLL.Repositories.Interfaces;
 using Domain.Entities;
 using Microsoft.AspNetCore.Identity;
 
 namespace BLL.Services;
 
-public class AuthService(UserManager<User> userManager, IMapper mapper, SignInManager<User> signInManager, JwtTokenService tokenService)
+public class AuthService(UserManager<User> userManager, IMapper mapper, SignInManager<User> signInManager, JwtTokenService tokenService, IRefreshTokenRepository refreshTokenRepository)
 {
     public async Task<Result<UserDTO>> RegisterUserAsync(UserDTO user, string password)
     {
@@ -53,7 +54,7 @@ public class AuthService(UserManager<User> userManager, IMapper mapper, SignInMa
             if (passwordCheck.Succeeded)
             {
                 responce.Succeed = true;
-                responce.Data = await tokenService.CreateTokenAsync(userToLogin, (await userManager.GetRolesAsync(userToLogin)).ToList());
+                responce.Data = await CreateSessionAsync(userToLogin);
             }
             else
             {
@@ -83,4 +84,111 @@ public class AuthService(UserManager<User> userManager, IMapper mapper, SignInMa
 
         return responce;
     }
+
+    public async Task<Result<LoginResponceDTO>> RefreshTokenAsync(string refreshToken)
+    {
+        var responce = new Result<LoginResponceDTO>() { Succeed = true };
+        var hashedRefreshToken = await tokenService.HashRefreshTokenAsync(refreshToken);
+        var existingRefreshToken = await refreshTokenRepository.GetByTokenHashAsync(hashedRefreshToken);
+
+        if (existingRefreshToken == null || existingRefreshToken.RevokeAtUtc != null || existingRefreshToken.ExpiresAtUtc <= DateTime.UtcNow)
+        {
+            responce.Succeed = false;
+            responce.Errors.Add("Invalid refresh token.");
+        }
+
+        var user = await userManager.FindByIdAsync(existingRefreshToken.UserId);
+
+        if (user == null)
+        {
+            responce.Succeed = false;
+            responce.Errors.Add("User not found.");
+        }
+
+        var stamp = await userManager.GetSecurityStampAsync(user);
+
+        if (stamp != existingRefreshToken.SecurityStamp)
+        {
+            responce.Succeed = false;
+            responce.Errors.Add("Invalid refresh token.");
+        }
+
+        if (await userManager.IsLockedOutAsync(user))
+        {
+            responce.Succeed = false;
+            responce.Errors.Add("User is locked out.");
+        }
+
+        if (!await signInManager.CanSignInAsync(user))
+        {
+            responce.Succeed = false;
+            responce.Errors.Add("Cannot sign in with the provided credentials.");
+        }
+
+        var newRefreshToken = await tokenService.CreateRefreshTokenAsync();
+        var newHashedRefreshToken = await tokenService.HashRefreshTokenAsync(newRefreshToken);
+        var rotationSuccess = await refreshTokenRepository.RotateTokenAsync(hashedRefreshToken, newHashedRefreshToken);
+
+        if (!rotationSuccess)
+        {
+            responce.Succeed = false;
+            responce.Errors.Add("Failed to rotate refresh token.");
+        }
+
+        if (responce.Succeed)
+        {
+            var roles = await userManager.GetRolesAsync(user);
+            responce.Data = await tokenService.CreateTokenAsync(user, roles.ToList());
+
+            responce.Data.RefreshToken = newRefreshToken;
+            responce.Data.RefreshTokenExpiresAtUtc = DateTime.UtcNow.AddDays(7);
+        }
+
+        return responce;
+    }
+
+    public async Task<Result> LogoutAsync(string refreshToken)
+    {
+        var responce = new Result();
+        var hashedRefreshToken = await tokenService.HashRefreshTokenAsync(refreshToken);
+        var existingRefreshToken = await refreshTokenRepository.GetByTokenHashAsync(hashedRefreshToken);
+
+        if (existingRefreshToken == null || existingRefreshToken.RevokeAtUtc != null || existingRefreshToken.ExpiresAtUtc <= DateTime.UtcNow)
+        {
+            responce.Succeed = false;
+            responce.Errors.Add("Invalid refresh token.");
+        }
+        else
+        {
+            responce.Succeed = true;
+            await refreshTokenRepository.RevokeAsync(hashedRefreshToken);
+        }
+
+        return responce;
+    }
+
+    private async Task<LoginResponceDTO> CreateSessionAsync(User user)
+    {
+        var roles = await userManager.GetRolesAsync(user);
+        var responce = await tokenService.CreateTokenAsync(user, roles.ToList());
+        var refreshToken = await tokenService.CreateRefreshTokenAsync();
+
+        var session = new RefreshToken
+        {
+            TokenHash = await tokenService.HashRefreshTokenAsync(refreshToken),
+            CreatedAtUtc = DateTime.UtcNow,
+            ExpiresAtUtc = DateTime.UtcNow.AddDays(7),
+            SecurityStamp = await userManager.GetSecurityStampAsync(user),
+            UserId = user.Id,
+        };
+
+        await refreshTokenRepository.AddAsync(session);
+
+        responce.RefreshToken = refreshToken;
+        responce.RefreshTokenExpiresAtUtc = session.ExpiresAtUtc;
+
+        return responce;
+    }
+
+
 }

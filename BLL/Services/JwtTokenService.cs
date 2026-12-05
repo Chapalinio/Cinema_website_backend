@@ -4,6 +4,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace BLL.Services;
@@ -40,9 +41,28 @@ public class JwtTokenService(IConfiguration configuration)
         var responce = new LoginResponceDTO()
         {
             AccessToken = tokenString,
-            ExpiresAt = expiresAt
+            AccessTokenExpiresAtUtc = expiresAt
         };
 
         return responce;
+    }
+
+    public async Task<string> CreateRefreshTokenAsync()
+    {
+        var randomNumber = new byte[32];
+        using (var rng = RandomNumberGenerator.Create())
+        {
+            rng.GetBytes(randomNumber);
+            return Convert.ToHexString(randomNumber);
+        }
+    }
+
+    public async Task<string> HashRefreshTokenAsync(string refreshToken)
+    {
+        using (var sha256 = SHA256.Create())
+        {
+            var hashedBytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(refreshToken));
+            return Convert.ToHexString(hashedBytes);
+        }
     }
 }

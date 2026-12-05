@@ -10,7 +10,7 @@ namespace UI.Controllers;
 
 [Route("api/users")]
 [ApiController]
-public class UserController(AuthService authService, UserRegisterRequestValidator registerValidator, UserLoginRequestValidator loginValidator, IMapper mapper) : ControllerBase
+public class UserController(AuthService authService, UserRegisterRequestValidator registerValidator, UserLoginRequestValidator loginValidator, IMapper mapper, RefreshTokenRequestValidator refreshValidator) : ControllerBase
 {
     [HttpPost("register")]
     [AllowAnonymous]
@@ -50,6 +50,56 @@ public class UserController(AuthService authService, UserRegisterRequestValidato
             if (responce.Succeed)
             {
                 return Ok(responce.Data);
+            }
+            else
+            {
+                return BadRequest(responce.Errors);
+            }
+        }
+        else
+        {
+            return BadRequest(validationResult.Errors.Select(e => e.ErrorMessage));
+        }
+    }
+
+    [HttpPost("refresh-token")]
+    [AllowAnonymous]
+    public async Task<ActionResult<LoginResponce>> RefreshToken([FromBody] RefreshTokenRequest req)
+    {
+        var validationResult = await refreshValidator.ValidateAsync(req);
+
+        if (validationResult.IsValid)
+        {
+            var responce = await authService.RefreshTokenAsync(req.RefreshToken);
+
+            if (responce.Succeed)
+            {
+                return Ok(responce.Data);
+            }
+            else
+            {
+                return BadRequest(responce.Errors);
+            }
+        }
+        else
+        {
+            return BadRequest(validationResult.Errors.Select(e => e.ErrorMessage));
+        }
+    }
+
+    [HttpPost("logout")]
+    [AllowAnonymous]
+    public async Task<ActionResult> Logout([FromBody] RefreshTokenRequest req)
+    {
+        var validationResult = await refreshValidator.ValidateAsync(req);
+
+        if (validationResult.IsValid)
+        {
+            var responce = await authService.LogoutAsync(req.RefreshToken);
+
+            if (responce.Succeed)
+            {
+                return Ok();
             }
             else
             {

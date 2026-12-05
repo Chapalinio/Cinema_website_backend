@@ -102,6 +102,8 @@ public class Program
         builder.Services.AddTransient<IRepository<Comment>, CommentRepository>();
         builder.Services.AddTransient<CommentService>();
 
+        builder.Services.AddTransient<IRefreshTokenRepository, RefreshTokenRepository>();
+
         builder.Services.AddValidatorsFromAssemblyContaining<FilmCreateRequestValidator>();
         builder.Services.AddValidatorsFromAssemblyContaining<FilmUpdateRequestValidator>();
 
