@@ -10,7 +10,7 @@ namespace UI.Controllers;
 
 [Route("api/auth")]
 [ApiController]
-public class AuthController(AuthService authService, UserRegisterRequestValidator registerValidator, UserLoginRequestValidator loginValidator, IMapper mapper) : ControllerBase
+public class AuthController(AuthService authService, UserRegisterRequestValidator registerValidator, UserLoginRequestValidator loginValidator, IMapper mapper, RefreshTokenRequestValidator refreshValidator) : ControllerBase
 {
     [HttpPost("register")]
     [AllowAnonymous]
