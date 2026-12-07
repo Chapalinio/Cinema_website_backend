@@ -14,7 +14,7 @@ public class UserController(AuthService authService, UserRegisterRequestValidato
 {
     [HttpPost("register")]
     [AllowAnonymous]
-    public async Task<ActionResult<UserResponce>> Register([FromBody] UserRegisterRequest user)
+    public async Task<ActionResult<UserResponce>> RegisterAsync([FromBody] UserRegisterRequest user)
     {
         var validationResult = await registerValidator.ValidateAsync(user);
 
@@ -39,7 +39,7 @@ public class UserController(AuthService authService, UserRegisterRequestValidato
 
     [HttpPost("login")]
     [AllowAnonymous]
-    public async Task<ActionResult<LoginResponce>> Login([FromBody] UserLoginRequest req)
+    public async Task<ActionResult<LoginResponce>> LoginAsync([FromBody] UserLoginRequest req)
     {
         var validationResult = await loginValidator.ValidateAsync(req);
 
@@ -64,7 +64,7 @@ public class UserController(AuthService authService, UserRegisterRequestValidato
 
     [HttpPost("refresh-token")]
     [AllowAnonymous]
-    public async Task<ActionResult<LoginResponce>> RefreshToken([FromBody] RefreshTokenRequest req)
+    public async Task<ActionResult<LoginResponce>> RefreshTokenAsync([FromBody] RefreshTokenRequest req)
     {
         var validationResult = await refreshValidator.ValidateAsync(req);
 
@@ -89,7 +89,7 @@ public class UserController(AuthService authService, UserRegisterRequestValidato
 
     [HttpPost("logout")]
     [AllowAnonymous]
-    public async Task<ActionResult> Logout([FromBody] RefreshTokenRequest req)
+    public async Task<ActionResult> LogoutAsync([FromBody] RefreshTokenRequest req)
     {
         var validationResult = await refreshValidator.ValidateAsync(req);
 
@@ -114,7 +114,7 @@ public class UserController(AuthService authService, UserRegisterRequestValidato
 
     [Authorize]
     [HttpGet("get-profile/{id}")]
-    public async Task<ActionResult<UserProfileResponce>> GetUserProfile([FromRoute] string id)
+    public async Task<ActionResult<UserProfileResponce>> GetUserProfileAsync([FromRoute] string id)
     {
         var responce = await authService.GetUserByIdAsync(id);
 
