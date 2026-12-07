@@ -95,6 +95,7 @@ public class AuthService(UserManager<User> userManager, IMapper mapper, SignInMa
         {
             responce.Succeed = false;
             responce.Errors.Add("Invalid refresh token.");
+            return responce;
         }
 
         var user = await userManager.FindByIdAsync(existingRefreshToken.UserId);
@@ -103,6 +104,7 @@ public class AuthService(UserManager<User> userManager, IMapper mapper, SignInMa
         {
             responce.Succeed = false;
             responce.Errors.Add("User not found.");
+            return responce;
         }
 
         var stamp = await userManager.GetSecurityStampAsync(user);
@@ -111,18 +113,21 @@ public class AuthService(UserManager<User> userManager, IMapper mapper, SignInMa
         {
             responce.Succeed = false;
             responce.Errors.Add("Invalid refresh token.");
+            return responce;
         }
 
         if (await userManager.IsLockedOutAsync(user))
         {
             responce.Succeed = false;
             responce.Errors.Add("User is locked out.");
+            return responce;
         }
 
         if (!await signInManager.CanSignInAsync(user))
         {
             responce.Succeed = false;
             responce.Errors.Add("Cannot sign in with the provided credentials.");
+            return responce;
         }
 
         var newRefreshToken = await tokenService.CreateRefreshTokenAsync();
@@ -133,6 +138,7 @@ public class AuthService(UserManager<User> userManager, IMapper mapper, SignInMa
         {
             responce.Succeed = false;
             responce.Errors.Add("Failed to rotate refresh token.");
+            return responce;
         }
 
         if (responce.Succeed)
@@ -142,6 +148,7 @@ public class AuthService(UserManager<User> userManager, IMapper mapper, SignInMa
 
             responce.Data.RefreshToken = newRefreshToken;
             responce.Data.RefreshTokenExpiresAtUtc = DateTime.UtcNow.AddDays(7);
+            return responce;
         }
 
         return responce;
@@ -157,14 +164,14 @@ public class AuthService(UserManager<User> userManager, IMapper mapper, SignInMa
         {
             responce.Succeed = false;
             responce.Errors.Add("Invalid refresh token.");
+            return responce;
         }
         else
         {
             responce.Succeed = true;
             await refreshTokenRepository.RevokeAsync(hashedRefreshToken);
+            return responce;
         }
-
-        return responce;
     }
 
     private async Task<LoginResponceDTO> CreateSessionAsync(User user)
