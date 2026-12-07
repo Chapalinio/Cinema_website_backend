@@ -8,9 +8,9 @@ using UI.Validators.User;
 
 namespace UI.Controllers;
 
-[Route("api/users")]
+[Route("api/auth")]
 [ApiController]
-public class UserController(AuthService authService, UserRegisterRequestValidator registerValidator, UserLoginRequestValidator loginValidator, IMapper mapper, RefreshTokenRequestValidator refreshValidator) : ControllerBase
+public class AuthController(AuthService authService, UserRegisterRequestValidator registerValidator, UserLoginRequestValidator loginValidator, IMapper mapper) : ControllerBase
 {
     [HttpPost("register")]
     [AllowAnonymous]
@@ -84,47 +84,6 @@ public class UserController(AuthService authService, UserRegisterRequestValidato
         else
         {
             return BadRequest(validationResult.Errors.Select(e => e.ErrorMessage));
-        }
-    }
-
-    [HttpPost("logout")]
-    [AllowAnonymous]
-    public async Task<ActionResult> Logout([FromBody] RefreshTokenRequest req)
-    {
-        var validationResult = await refreshValidator.ValidateAsync(req);
-
-        if (validationResult.IsValid)
-        {
-            var responce = await authService.LogoutAsync(req.RefreshToken);
-
-            if (responce.Succeed)
-            {
-                return Ok();
-            }
-            else
-            {
-                return BadRequest(responce.Errors);
-            }
-        }
-        else
-        {
-            return BadRequest(validationResult.Errors.Select(e => e.ErrorMessage));
-        }
-    }
-
-    [Authorize]
-    [HttpGet("get-profile/{id}")]
-    public async Task<ActionResult<UserProfileResponce>> GetUserProfile([FromRoute] string id)
-    {
-        var responce = await authService.GetUserByIdAsync(id);
-
-        if (responce.Succeed)
-        {
-            return Ok(mapper.Map<UserProfileResponce>(responce.Data));
-        }
-        else
-        {
-            return NotFound(responce.Errors);
         }
     }
 }

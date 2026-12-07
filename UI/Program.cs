@@ -89,6 +89,7 @@ public class Program
         builder.Services.AddTransient<AuthService>();
         builder.Services.AddTransient<JwtTokenService>();
         builder.Services.AddTransient<RolesSeederService>();
+        builder.Services.AddTransient<UserAccountService>();
 
         builder.Services.AddTransient<IFilmSuggestionRepository, FilmSuggestionRepository>();
         builder.Services.AddTransient<FilmSuggestionService>();

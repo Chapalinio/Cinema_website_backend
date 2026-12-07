@@ -20,7 +20,9 @@ public class ReqResToDtoProfile : Profile
         CreateMap<UserResponce, UserDTO>().ReverseMap();
         CreateMap<UserProfileResponce, UserDTO>().ReverseMap();
         CreateMap<LoginResponce, LoginResponceDTO>().ReverseMap();
-        CreateMap<UserLoginRequest, UserLoginDTO>();
+        CreateMap<UserChangePasswordRequest, ChangePasswordDTO>().ReverseMap();
+        CreateMap<UserEditProfileRequest, UserEditDTO>().ReverseMap();
+        CreateMap<UserLoginRequest, UserLoginDTO>().ReverseMap();
 
         //FILM
         CreateMap<FilmCreateRequest, FilmDTO>().ReverseMap();
